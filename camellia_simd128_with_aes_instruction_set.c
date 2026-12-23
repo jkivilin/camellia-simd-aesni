@@ -61,7 +61,10 @@ typedef uint64_t __m128i_mem[2] __attribute__ ((aligned (16)));
 					cast_m128i_to_u64(a), (s), 2)))
 #define vpsllq128(s, a, o)      (o = cast_u64_to_m128i(__riscv_vsll_vx_u64m1( \
 					cast_m128i_to_u64(a), (s), 2)))
-#define vpsrldq128(s, a, o)     (o = __riscv_vslidedown_vx_u8m1((a), (s), 16))
+#define vpsrldq128(s, a, o)     ({ vuint8m1_t __z = zero8_128(); \
+				   unsigned int __s = (s); \
+				   o = (__s >= 16) ? __z : \
+				       __riscv_vslidedown_vx_u8m1_tu(__z, (a), __s, 16 - __s); })
 #define vpslldq128(s, a, o)     ({ vuint8m1_t __tmp = __riscv_vmv_v_x_u8m1(0, 16); \
 				   o = __riscv_vslideup_vx_u8m1(__tmp, (a), (s), 16); })
 
